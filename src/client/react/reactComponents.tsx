@@ -3,7 +3,7 @@ import { BaseComponentClient } from '../baseComponentClient';
 import { HiddenObjectsState, Store, StoreContainer } from '../../shared';
 import { GameRoomContext } from './useClient';
 import { useOfflineComponentContext } from './offlineComponentContext';
-import { createUseOnAction } from './useOnAction';
+import { createUseOnAction, OnActionHandler } from './useOnAction';
 
 export interface ComponentContext<Data, Action, HiddenType = any> {
   // store for the component's state
@@ -15,8 +15,9 @@ export interface ComponentContext<Data, Action, HiddenType = any> {
   // function to send an action to the component
   action: (action: Action) => Promise<void>;
 
-  // function to register a handler for actions sent to the component
-  useOnAction: (handler: (action: Action) => void) => void;
+  // function to register a handler for actions sent to the component;
+  // the handler is called after the action is applied, with the state from before it was applied
+  useOnAction: (handler: OnActionHandler<Action, Data>) => void;
 }
 
 export type StoreConstructor<Data, Action, HiddenType> = () => StoreContainer<Data, Action, HiddenType>;
@@ -34,7 +35,7 @@ function useComponentContext<Data, Action, HiddenType = any>(id: string, constru
       action: client.sendAction.bind(client),
       client: client,
       hiddenObjectsStore: client.hiddenObjectsStore,
-      useOnAction: createUseOnAction<Action>(client.onAfterAction),
+      useOnAction: createUseOnAction<Action, Data>(client.onAfterAction),
     };
   }, [gameRoomClient, constructor, id]);
 

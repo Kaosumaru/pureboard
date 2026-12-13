@@ -20,7 +20,7 @@ export function useOfflineComponentContext<Data, Action, HiddenType = any>(const
       // eslint-disable-next-line @typescript-eslint/require-await
       action: async (action: Action) => offlineClient.applyAction(action),
       hiddenObjectsStore: offlineClient.hiddenObjectsStore as Store<HiddenObjectsState<HiddenType>>,
-      useOnAction: createUseOnAction<Action>(offlineClient.onAfterAction),
+      useOnAction: createUseOnAction<Action, Data>(offlineClient.onAfterAction),
     };
   }, [offlineClient, constructor]);
 

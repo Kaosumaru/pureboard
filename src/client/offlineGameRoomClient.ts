@@ -61,7 +61,7 @@ export class OfflineGameRoomClient<Data = any, Action = any, HiddenType = any> i
 
   public container: StoreContainer<Data, Action, HiddenType> | undefined;
   public hiddenObjectsStore: Store<HiddenObjectsState<HiddenType>>;
-  public onAfterAction = new Signal<(arg: Action) => void>();
+  public onAfterAction = new Signal<(action: Action, prevState: Data) => void>();
 
   private readonly initialAction?: (options: GameOptions) => Action | undefined;
   private hiddenObjects?: HiddenObjectContainer<HiddenType>;
@@ -166,6 +166,7 @@ export class OfflineGameRoomClient<Data = any, Action = any, HiddenType = any> i
     const objs = this.hiddenObjects;
 
     this.random.reset();
+    const prevState = container.store.getState();
 
     try {
       container.reducer(this.createContext(), action);
@@ -177,7 +178,7 @@ export class OfflineGameRoomClient<Data = any, Action = any, HiddenType = any> i
     objs?.flushDelta();
     this.updateHiddenObjectsStore();
 
-    this.onAfterAction.emit(action);
+    this.onAfterAction.emit(action, prevState);
   }
 
   private openRoom(options: GameOptions, seats?: (UserInfo | null)[]): number {

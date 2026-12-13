@@ -50,6 +50,7 @@ export class BaseComponentClient<Data, Action, HiddenType = any> extends BaseCli
         random: this.random,
         objects: getClientHiddenObjects(hiddenInfo),
       };
+      const prevState = this.state();
       try {
         this.container.reducer(context, action);
       } catch (err) {
@@ -59,7 +60,7 @@ export class BaseComponentClient<Data, Action, HiddenType = any> extends BaseCli
       this.random.setSeed(undefined);
 
       this.onAction(action);
-      this.onAfterAction.emit(action);
+      this.onAfterAction.emit(action, prevState);
     });
 
     this.onAuthorized(() => {
@@ -109,5 +110,5 @@ export class BaseComponentClient<Data, Action, HiddenType = any> extends BaseCli
   deinitialized = false;
   type: string;
   random = new ClientRandomGenerator();
-  onAfterAction = new Signal<(arg: Action) => void>();
+  onAfterAction = new Signal<(action: Action, prevState: Data) => void>();
 }
